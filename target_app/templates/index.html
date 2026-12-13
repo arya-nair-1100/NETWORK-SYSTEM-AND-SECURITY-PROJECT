@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Portal - Vulnerable Demo</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
+        header { background: #2c3e50; color: white; padding: 2rem; text-align: center; margin-bottom: 2rem; border-radius: 8px; }
+        header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+        header p { opacity: 0.9; }
+        .warning { background: #fff3cd; border: 1px solid #ffc107; color: #856404; padding: 1rem; border-radius: 4px; margin-bottom: 2rem; }
+        .card { background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .card h2 { color: #2c3e50; margin-bottom: 1rem; font-size: 1.25rem; }
+        .endpoint { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; padding: 1rem; margin: 0.5rem 0; font-family: monospace; font-size: 0.9rem; }
+        .method { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.75rem; font-weight: bold; margin-right: 0.5rem; }
+        .get { background: #e3f2fd; color: #1565c0; }
+        .post { background: #e8f5e9; color: #2e7d32; }
+        .vuln { background: #fce4ec; color: #c62828; }
+        .vuln-list { list-style: none; }
+        .vuln-list li { padding: 0.5rem; border-bottom: 1px solid #eee; }
+        .vuln-list li:last-child { border-bottom: none; }
+        .vuln-tag { background: #ffebee; color: #c62828; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.8rem; margin-right: 0.5rem; }
+        code { background: #f5f5f5; padding: 0.2rem 0.4rem; border-radius: 3px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏫 Campus Portal</h1>
+            <p>Vulnerable Demo Application for Security Testing</p>
+        </header>
+
+        <div class="warning">
+            <strong>⚠️ WARNING:</strong> This application intentionally contains security vulnerabilities for educational purposes.
+            Do not deploy in production!
+        </div>
+
+        <div class="card">
+            <h2>📚 API Endpoints</h2>
+
+            <div class="endpoint">
+                <span class="method post">POST</span> <code>/api/login</code>
+                <span class="vuln-tag">SQL Injection</span>
+            </div>
+            <div class="endpoint">
+                <span class="method post">POST</span> <code>/api/register</code>
+            </div>
+            <div class="endpoint">
+                <span class="method get">GET</span> <code>/api/users/&lt;id&gt;/profile</code>
+                <span class="vuln-tag">IDOR</span>
+            </div>
+            <div class="endpoint">
+                <span class="method get">GET</span> <code>/api/users</code>
+            </div>
+            <div class="endpoint">
+                <span class="method post">POST</span> <code>/api/feedback</code>
+                <span class="vuln-tag">Stored XSS</span>
+            </div>
+            <div class="endpoint">
+                <span class="method get">GET</span> <code>/api/feedback</code>
+                <span class="vuln-tag">Stored XSS</span>
+            </div>
+            <div class="endpoint">
+                <span class="method get">GET</span> <code>/feedback/view?message=</code>
+                <span class="vuln-tag">Reflected XSS</span>
+            </div>
+            <div class="endpoint">
+                <span class="method get">GET</span> <code>/api/search?q=</code>
+                <span class="vuln-tag">Reflected XSS</span>
+            </div>
+            <div class="endpoint">
+                <span class="method get">GET</span> <code>/api/admin/stats</code>
+                <span class="vuln-tag">Unprotected Admin</span>
+            </div>
+            <div class="endpoint">
+                <span class="method get">GET</span> <code>/api/admin/users</code>
+                <span class="vuln-tag">Unprotected Admin</span>
+            </div>
+            <div class="endpoint">
+                <span class="method get">GET</span> <code>/api/admin/debug</code>
+                <span class="vuln-tag">Info Disclosure</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🐛 Intentional Vulnerabilities</h2>
+            <ul class="vuln-list">
+                <li><span class="vuln-tag">SQLi</span> <strong>SQL Injection</strong> on <code>POST /api/login</code> - Raw query concatenation</li>
+                <li><span class="vuln-tag">XSS</span> <strong>Stored XSS</strong> on <code>POST /api/feedback</code> - Unsantized input stored and rendered</li>
+                <li><span class="vuln-tag">XSS</span> <strong>Reflected XSS</strong> on <code>/feedback/view</code> and <code>/api/search</code> - Direct reflection</li>
+                <li><span class="vuln-tag">IDOR</span> <strong>Broken Object Level Authorization</strong> on <code>/api/users/&lt;id&gt;/profile</code> - No ownership check</li>
+                <li><span class="vuln-tag">Headers</span> <strong>Missing Security Headers</strong> - No CSP, HSTS, X-Frame-Options, etc.</li>
+                <li><span class="vuln-tag">Admin</span> <strong>Unprotected Admin Endpoints</strong> - <code>/api/admin/*</code> accessible without auth</li>
+                <li><span class="vuln-tag">RateLimit</span> <strong>No Rate Limiting</strong> on <code>/api/login</code> - Unlimited brute force</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🔗 Quick Links</h2>
+            <p><a href="/api/docs" target="_blank">API Documentation (JSON)</a></p>
+            <p><a href="/health" target="_blank">Health Check</a></p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "config": {
+    "description": "Full Zero-Trust Security",
+    "block_admin": true,
+    "block_docs": true,
+    "rate_limit_requests": 10,
+    "rate_limit_window": 60,
+    "strip_stack_traces": true,
+    "inject_headers": ["CSP", "HSTS", "X-Frame-Options", "X-Content-Type-Options", "Referrer-Policy"],
+    "waf_level": "strict",
+    "structured_logging": true,
+    "log_level": "debug"
+  }
+}

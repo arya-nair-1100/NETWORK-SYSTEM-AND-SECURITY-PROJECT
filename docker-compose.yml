@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  target_app:
+    build: ./target_app
+    ports:
+      - "5000:5000"
+    networks:
+      - security-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  proxy_gateway:
+    build: ./proxy_gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - TARGET_URL=http://target_app:5000
+      - POLICY_FILE=/app/config/policies.json
+      - LOG_FILE=/app/logs/security_events.json
+    volumes:
+      - ./proxy_gateway/config:/app/config:ro
+      - ./proxy_gateway/logs:/app/logs
+    depends_on:
+      target_app:
+        condition: service_healthy
+    networks:
+      - security-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  auditor_ui:
+    build: ./auditor_ui
+    ports:
+      - "8501:8501"
+    environment:
+      - PROXY_URL=http://proxy_gateway:8080
+      - TARGET_URL=http://target_app:5000
+    volumes:
+      - ./proxy_gateway/config:/app/proxy_config:ro
+      - ./proxy_gateway/logs:/app/proxy_logs:ro
+    depends_on:
+      proxy_gateway:
+        condition: service_healthy
+    networks:
+      - security-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+networks:
+  security-net:
+    driver: bridge
